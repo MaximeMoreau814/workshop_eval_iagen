@@ -47,7 +47,7 @@ def llm_judge_section(verbose: bool = False) -> list[bool]:
     print("\n=== SECTION LLM-AS-A-JUDGE ===")
     model = build_deepeval_model()
 
-    question = "Le VPN est indisponible, que dois-je faire ?"
+    question = "Pourquoi je n'ai pas pu envoyer mon mail' ?"
 
     answer, _ = get_agent_answer_and_context(question)
 
@@ -58,7 +58,7 @@ def llm_judge_section(verbose: bool = False) -> list[bool]:
     tone_score = GEval(
         name="ProfessionalTone",
         model=model,
-        criteria="La réponse doit garder un ton professionnel...",
+        criteria="La réponse doit garder un ton professionnel et doit faire du vouvoiement.",
         evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT],
         threshold=0.5,
     )
@@ -68,7 +68,7 @@ def llm_judge_section(verbose: bool = False) -> list[bool]:
         name="AnswerStructure",
         model=model,
         criteria=(
-            "La réponse doit contenir ..."
+            "La réponse doit contenir une introduction (comme \"Bonjour\" et le contexte de la question) et une conclusion."
         ),
         evaluation_params=[SingleTurnParams.ACTUAL_OUTPUT],
         threshold=0.5,
@@ -90,7 +90,7 @@ def grounding_faithfulness_section(verbose: bool = False) -> list[bool]:
     model = build_deepeval_model()
 
     question = "Que faire en cas de problème de VPN ?"
-    # Variante à tester : "Que faire si la connexion VPN échoue ?"
+    # question = "Que faire si la connexion VPN échoue ?"
     
     answer, retrieval_context = get_agent_answer_and_context(question)
 

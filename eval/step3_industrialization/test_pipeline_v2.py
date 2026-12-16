@@ -4,12 +4,15 @@ en fixtures réutilisables (import depuis judge_metrics) pour éviter la duplica
 from __future__ import annotations
 from pathlib import Path
 import sys
+from deepeval.metrics import GEval
+from deepeval.test_case import SingleTurnParams
 import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from eval.common.deepeval_model import build_deepeval_model
 from eval.step3_industrialization.metrics.judge_metrics import correctness_metric
 from deepeval.dataset import EvaluationDataset
 from deepeval import assert_test
@@ -36,3 +39,23 @@ def test_llm_judge_correctness(test_case):
     """Test LLM-as-a-Judge pour la correction et opérationnalité (Support IT)."""
     assert_test(test_case, [correctness_metric(threshold=CORRECTNESS_THRESHOLD)])
 
+def tone_metric(threshold: float) -> GEval:
+    """Métrique GEval pour évaluer le ton professionnel."""
+    model = build_deepeval_model()
+    return GEval(
+        name="ToneProfessional",
+        criteria=(
+            "Vérifie un ton professionnel, courtois et approprié pour un helpdesk IT "
+            "interne, avec une formulation claire et constructive."
+        ),
+        evaluation_params=[SingleTurnParams.ACTUAL_OUTPUT],
+        model=model,
+        threshold=threshold,
+    )
+
+TONE_THRESHOLD = 0.5
+
+@pytest.mark.parametrize("test_case", load_judge_dataset().test_cases)
+def test_llm_judge_tone(test_case):
+    """Test LLM-as-a-Judge pour le ton professionnel."""
+    assert_test(test_case, [tone_metric(threshold=TONE_THRESHOLD)])
